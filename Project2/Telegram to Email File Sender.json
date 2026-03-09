@@ -1,0 +1,190 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "516080cb-ab30-4de4-94eb-607d6b22f935",
+      "name": "Telegram Trigger",
+      "webhookId": "d54641ec-b121-4f9c-bd0e-b61c1f27f336",
+      "credentials": {
+        "telegramApi": {
+          "id": "wfOAQV27sabxWxHm",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f142dd09-e0f0-479d-981a-72b6f768a58c",
+              "leftValue": "={{ $json.message.document.file_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6768e77f-6857-425b-ab96-bb74fa594e85",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Telegram Trigger').item.json.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        -96
+      ],
+      "id": "ff163da1-7ebc-4ece-8e1f-8cd1dec8b9af",
+      "name": "Get a file",
+      "webhookId": "09581a0a-b7e1-46e1-9c66-aaf867fee61e",
+      "credentials": {
+        "telegramApi": {
+          "id": "wfOAQV27sabxWxHm",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/file/bot8680860065:AAEPHzQYCk2LRhj3181BwA-BZQWv5sX_zko/{{$json.result.file_path}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "1109c599-1d69-4840-84f0-a3f49136ba78",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "طلب اجازة",
+        "message": "نرفع لكم هذا الملف لطب إجازة ونرجو القبول مع خالص الشكر والتقدير",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "=data"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        -96
+      ],
+      "id": "e4efc941-7c3f-44fa-8835-2720f64d5d83",
+      "name": "Send a message",
+      "webhookId": "6c7f81e9-af37-458a-b658-6305091cce58",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EMwmgrQdQjW9FUYI",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "eb5c1743-6947-4358-8ed9-d8e5566094ff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d135dc9ac7232f4195ed7c7800d1ab434e3c8256ecede34ca686264e7507f50"
+  },
+  "id": "OV1fKMfWxhPWvINH",
+  "tags": []
+}

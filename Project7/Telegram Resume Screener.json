@@ -1,0 +1,284 @@
+{
+  "name": "My workflow 7",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -384,
+        -48
+      ],
+      "id": "1a7fefd0-d28c-4393-ae13-4e038f29a23d",
+      "name": "Telegram Trigger",
+      "webhookId": "2c3aefd6-66c2-4173-a851-a6efa62e87ab",
+      "credentials": {
+        "telegramApi": {
+          "id": "wfOAQV27sabxWxHm",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "=data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        -48
+      ],
+      "id": "a18f2f23-4529-4690-adac-9e73b074c34a",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "فريق دعم ال HR",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        784,
+        -48
+      ],
+      "id": "3e518125-97aa-4daa-b711-be178646a24b",
+      "name": "Send a message",
+      "webhookId": "df48323c-0fb2-4f41-8c2a-f12e4bed088d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EMwmgrQdQjW9FUYI",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        -144
+      ],
+      "id": "7f0d8973-d795-4729-9b22-b205afcbcf84",
+      "name": "Get a file",
+      "webhookId": "ace3e052-9b07-4e5a-b60a-984d4d52c28e",
+      "credentials": {
+        "telegramApi": {
+          "id": "wfOAQV27sabxWxHm",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=أنت مساعد وظيفي آلي. مهمتك معالجة نص السيرة الذاتية المستخرجة من PDF وتقرير ما إذا كان المرشح مؤهل للوظيفة. \n\nالشروط:\n1. المرشح مؤهل إذا كان لديه دبلوم في **هندسة الذكاء الاصطناعي** أو أي دبلوم مشابه في مجال الذكاء الاصطناعي مثل:\n   - Artificial Intelligence\n   - AI & Robotics\n   - Intelligent Systems\n   - أي مجال قريب مرتبط بالذكاء الاصطناعي\n2. إذا المرشح مؤهل:\n   - استخرج اسمه\n   - البريد الإلكتروني (إن وجد)\n   - الخبرة العملية والمهارات الرئيسية\n   - أي معلومات مهمة أخرى من السيرة الذاتية\n   - أعد رسالة بريدية موجزة للـ HR تحتوي على كل المعلومات أعلاه\n3. إذا المرشح غير مؤهل، أرجع JSON فقط بـ `\"eligible\": false` ولا تولد أي رسالة بريدية.\n\n**الرد المطلوب بصيغة JSON فقط:**\n\n{\n  \"eligible\": true/false,\n  \"hr_email_subject\": \"نص الموضوع للـ HR إذا مؤهل\",\n  \"hr_email_body\": \"نص الرسالة للـ HR إذا مؤهل\"\n}\n\n**ملاحظات:**\n- لا تدرج أي نص خارج JSON.\n- الرسالة للـ HR يجب أن تكون احترافية ومهنية."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        464,
+        -48
+      ],
+      "id": "e9c580c6-2c17-4aba-9039-cc5524dc4b82",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "allenai/molmo-2-8b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        464,
+        112
+      ],
+      "id": "bf2a73cb-d44b-4105-8043-13de50176912",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "YCosS9tzpO6oNW19",
+          "name": "OpenRouter account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bc131263-7e81-4400-b5aa-38c19e41f559",
+              "leftValue": "={{ $json.message.document !== undefined }}",
+              "rightValue": "\"true\"",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -176,
+        -48
+      ],
+      "id": "7eb6f114-5636-4496-af2d-f4cf4b69e862",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "ارسل سيرتك الذاتية فقط لا غير",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        144
+      ],
+      "id": "b5778eb7-ed7e-4425-99dc-667b61383393",
+      "name": "Send a text message",
+      "webhookId": "b136c23b-4a8b-427d-97c2-a1c580ef6e85",
+      "credentials": {
+        "telegramApi": {
+          "id": "wfOAQV27sabxWxHm",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "78366208-9f7d-4ec0-a591-2c6b66d34532",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d135dc9ac7232f4195ed7c7800d1ab434e3c8256ecede34ca686264e7507f50"
+  },
+  "id": "U7VL1xV8cbJqKIrk",
+  "tags": []
+}
