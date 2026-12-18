@@ -1,5 +1,5 @@
 {
-  "name": "My workflow 7",
+  "name": "Telegram Resume Screener",
   "nodes": [
     {
       "parameters": {
@@ -16,13 +16,7 @@
       ],
       "id": "1a7fefd0-d28c-4393-ae13-4e038f29a23d",
       "name": "Telegram Trigger",
-      "webhookId": "2c3aefd6-66c2-4173-a851-a6efa62e87ab",
-      "credentials": {
-        "telegramApi": {
-          "id": "wfOAQV27sabxWxHm",
-          "name": "Telegram account 2"
-        }
-      }
+      "webhookId": "2c3aefd6-66c2-4173-a851-a6efa62e87ab"
     },
     {
       "parameters": {
@@ -37,13 +31,13 @@
         -48
       ],
       "id": "a18f2f23-4529-4690-adac-9e73b074c34a",
-      "name": "Extract from File"
+      "name": "Extract PDF text"
     },
     {
       "parameters": {
-        "sendTo": "you@example.com",
-        "subject": "فريق دعم ال HR",
-        "message": "={{ $json.text }}",
+        "sendTo": "hr@your-company.com",
+        "subject": "={{ $json.hr_email_subject || 'مرشح مؤهل لوظيفة الذكاء الاصطناعي' }}",
+        "message": "={{ $json.hr_email_body }}",
         "options": {
           "appendAttribution": false
         }
@@ -51,18 +45,12 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        784,
-        -48
+        1216,
+        -160
       ],
       "id": "3e518125-97aa-4daa-b711-be178646a24b",
-      "name": "Send a message",
-      "webhookId": "df48323c-0fb2-4f41-8c2a-f12e4bed088d",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "EMwmgrQdQjW9FUYI",
-          "name": "Gmail account 2"
-        }
-      }
+      "name": "Email HR",
+      "webhookId": "df48323c-0fb2-4f41-8c2a-f12e4bed088d"
     },
     {
       "parameters": {
@@ -77,14 +65,8 @@
         -144
       ],
       "id": "7f0d8973-d795-4729-9b22-b205afcbcf84",
-      "name": "Get a file",
-      "webhookId": "ace3e052-9b07-4e5a-b60a-984d4d52c28e",
-      "credentials": {
-        "telegramApi": {
-          "id": "wfOAQV27sabxWxHm",
-          "name": "Telegram account 2"
-        }
-      }
+      "name": "Download CV",
+      "webhookId": "ace3e052-9b07-4e5a-b60a-984d4d52c28e"
     },
     {
       "parameters": {
@@ -106,7 +88,7 @@
         -48
       ],
       "id": "e9c580c6-2c17-4aba-9039-cc5524dc4b82",
-      "name": "Basic LLM Chain"
+      "name": "Screen CV"
     },
     {
       "parameters": {
@@ -120,13 +102,7 @@
         112
       ],
       "id": "bf2a73cb-d44b-4105-8043-13de50176912",
-      "name": "OpenRouter Chat Model",
-      "credentials": {
-        "openRouterApi": {
-          "id": "YCosS9tzpO6oNW19",
-          "name": "OpenRouter account 5"
-        }
-      }
+      "name": "OpenRouter Chat Model"
     },
     {
       "parameters": {
@@ -160,12 +136,12 @@
         -48
       ],
       "id": "7eb6f114-5636-4496-af2d-f4cf4b69e862",
-      "name": "If"
+      "name": "Is a document?"
     },
     {
       "parameters": {
         "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
-        "text": "ارسل سيرتك الذاتية فقط لا غير",
+        "text": "📄 أرسل سيرتك الذاتية كملف PDF فقط.",
         "additionalFields": {
           "appendAttribution": false
         }
@@ -177,45 +153,121 @@
         144
       ],
       "id": "b5778eb7-ed7e-4425-99dc-667b61383393",
-      "name": "Send a text message",
-      "webhookId": "b136c23b-4a8b-427d-97c2-a1c580ef6e85",
-      "credentials": {
-        "telegramApi": {
-          "id": "wfOAQV27sabxWxHm",
-          "name": "Telegram account 2"
+      "name": "Ask for CV",
+      "webhookId": "b136c23b-4a8b-427d-97c2-a1c580ef6e85"
+    },
+    {
+      "parameters": {
+        "jsCode": "// The model is asked for JSON; tolerate code fences or extra text around it.\nconst raw = $input.first().json.text ?? '';\nconst match = raw.match(/\\{[\\s\\S]*\\}/);\nlet result = { eligible: false, hr_email_subject: '', hr_email_body: '' };\ntry {\n  if (match) result = { ...result, ...JSON.parse(match[0]) };\n} catch (error) {\n  result.parse_error = error.message;\n}\nresult.eligible = result.eligible === true || result.eligible === 'true';\nreturn [{ json: result }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        -48
+      ],
+      "id": "2f8f2a46-cc26-4bd6-a36d-2fd0547ca0db",
+      "name": "Parse screening result"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "31afa1f4-deae-4155-9497-c7534a2e7c9a",
+              "leftValue": "={{ $json.eligible }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        992,
+        -48
+      ],
+      "id": "8221aabb-6c8b-421f-b6db-ddcef05e927a",
+      "name": "Eligible?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "✅ شكراً لك! تم ترشيح سيرتك الذاتية وإرسالها لفريق الموارد البشرية.",
+        "additionalFields": {
+          "appendAttribution": false
         }
-      }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1216,
+        0
+      ],
+      "id": "0ed604ba-b363-4afe-b04f-8ddf2b82ec08",
+      "name": "Tell candidate: shortlisted",
+      "webhookId": "82451618-696f-4986-9d86-ed900f6945a5"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "شكراً لاهتمامك. للأسف مؤهلاتك لا تطابق متطلبات هذه الوظيفة حالياً.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1216,
+        160
+      ],
+      "id": "56b97bc0-e8af-4908-adfd-979befae764c",
+      "name": "Tell candidate: not matched",
+      "webhookId": "c0f7619f-633c-4e51-a6e1-92578db06ab0"
     }
   ],
-  "pinData": {},
   "connections": {
     "Telegram Trigger": {
       "main": [
         [
           {
-            "node": "If",
+            "node": "Is a document?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Extract from File": {
+    "Extract PDF text": {
       "main": [
         [
           {
-            "node": "Basic LLM Chain",
+            "node": "Screen CV",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Get a file": {
+    "Download CV": {
       "main": [
         [
           {
-            "node": "Extract from File",
+            "node": "Extract PDF text",
             "type": "main",
             "index": 0
           }
@@ -226,59 +278,84 @@
       "ai_languageModel": [
         [
           {
-            "node": "Basic LLM Chain",
+            "node": "Screen CV",
             "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     },
-    "Basic LLM Chain": {
+    "Screen CV": {
       "main": [
         [
           {
-            "node": "Send a message",
+            "node": "Parse screening result",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "If": {
+    "Is a document?": {
       "main": [
         [
           {
-            "node": "Get a file",
+            "node": "Download CV",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Send a text message",
+            "node": "Ask for CV",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Send a text message": {
+    "Parse screening result": {
       "main": [
-        []
+        [
+          {
+            "node": "Eligible?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eligible?": {
+      "main": [
+        [
+          {
+            "node": "Email HR",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tell candidate: shortlisted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tell candidate: not matched",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
+  "pinData": {},
   "active": false,
   "settings": {
-    "executionOrder": "v1",
-    "binaryMode": "separate",
-    "availableInMCP": false
+    "executionOrder": "v1"
   },
-  "versionId": "78366208-9f7d-4ec0-a591-2c6b66d34532",
+  "tags": [],
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "8d135dc9ac7232f4195ed7c7800d1ab434e3c8256ecede34ca686264e7507f50"
-  },
-  "id": "U7VL1xV8cbJqKIrk",
-  "tags": []
+    "description": "Screens PDF CVs sent to a Telegram bot, emails HR about eligible candidates and replies to every applicant."
+  }
 }

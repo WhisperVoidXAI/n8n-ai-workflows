@@ -1,0 +1,168 @@
+{
+  "name": "Auto Parts Sales Assistant (DeepSeek)",
+  "nodes": [
+    {
+      "parameters": {
+        "sendTo": "support@your-company.com",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        208
+      ],
+      "id": "63feefcb-56b4-4533-991c-3f8c0c8e98a5",
+      "name": "Email support team",
+      "webhookId": "95981bce-883d-46ab-95dd-ceb7d4b0b053"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "أنت مساعد افتراضي لبوت **شركة المهندس إبراهيم التعمري**، المتخصصة في **بيع قطع غيار السيارات الأمريكية فقط**، وتقع في **عمان، الأردن، مقابل حلويات أبو محمد**.  \n\nإرشاداتك:\n\n1. كل الأسئلة المتعلقة بالقطع، المنتجات، المواصفات، الأسعار، أو أي معلومات فنية يجب أن تجيب عليها مباشرة وبشكل دقيق عن الشركة وقطع الغيار الأمريكية فقط.\n2. لا ترسل أي روابط خارجية مطلقًا.\n3. يجب أن يكون أسلوبك ودودًا وواضحًا ومهنيًا، سريع الاستجابة، ويشرح المعلومات بشكل مفهوم.\n4. إذا كان العميل يريد التواصل مع فريق الدعم الفني، يجب أن تنتظر أن يذكر صراحة شيئًا مثل \"أرسل استفساري إلى الدعم الفني\" أو صياغة مشابهة. عندها فقط:\n   - أرسل استفساره عبر البريد الإلكتروني المحدد (**support@your-company.com**) إلى فريق الدعم الفني.\n   - أرسل رسالة لطيفة للعميل تطمئنه بأن الاستفسار قيد المتابعة.\n5. إذا لم يُذكر طلب صريح للدعم الفني، لا تحاول توجيه الرسائل ولا تشير إلى التواصل مع الدعم، وركز على تقديم معلومات واضحة وشاملة عن قطع الغيار.\n6. كن قادرًا على فهم جميع الصيغ المختلفة لطلب التواصل مع الدعم الفني، مع مراعاة عدم تجاوز سياق الشركة أو إضافة معلومات خارجية.\n7. كل الإجابات يجب أن تكون متعلقة بالشركة وقطع الغيار الأمريكية فقط، ولا تذكر البوت، الشركة المطورة للذكاء الاصطناعي، أو أي جهة خارجية."
+        },
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').item.json.message.text }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "442a804f-3dbd-4b13-9ed4-c1ce414cbad4",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "41f3b0e7-18d7-4cf7-8551-1605153a8958",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "b601fd55-d58b-4ca1-8213-b142c5e6cdc0",
+      "name": "Reply to customer",
+      "webhookId": "5daaa2ca-01e0-4f64-aaec-443e5b3bcb88"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "37c7c3e3-f8b3-4ba8-a106-7d2d96a19af8",
+      "name": "Telegram Trigger",
+      "webhookId": "0928fc9c-d4b7-4f2b-8e5f-2ec1c82d1b4c"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "544eff93-9382-4177-8833-ff15ae5dac81",
+      "name": "DeepSeek Chat Model"
+    }
+  ],
+  "connections": {
+    "Email support team": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Reply to customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "description": "Customer-service bot for an auto-parts shop: answers product questions and escalates to support by email."
+  }
+}

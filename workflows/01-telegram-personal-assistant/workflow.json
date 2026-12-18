@@ -1,5 +1,5 @@
 {
-  "name": "My workflow",
+  "name": "Telegram Personal Assistant (AI agent + Gmail tool)",
   "nodes": [
     {
       "parameters": {
@@ -16,20 +16,14 @@
       ],
       "id": "92d4d75a-3d8c-4384-9ded-ff524f91ae00",
       "name": "Telegram Trigger",
-      "webhookId": "33108f49-647a-4319-ad33-6c30877eefe2",
-      "credentials": {
-        "telegramApi": {
-          "id": "wfOAQV27sabxWxHm",
-          "name": "Telegram account 2"
-        }
-      }
+      "webhookId": "33108f49-647a-4319-ad33-6c30877eefe2"
     },
     {
       "parameters": {
         "promptType": "define",
         "text": "={{ $json.message.text }}",
         "options": {
-          "systemMessage": "انت مساعد ذكي ل ابراهيم مهمتك انك تسوي الي بنطلب منك\nاذا انطلب منك ترسل ايميل ابتقدر ترسل الايميل من الاداة المبروطة فيك\nوايضا الى رقم الواستاب"
+          "systemMessage": "أنت مساعد شخصي ذكي على تيليجرام. نفّذ طلبات المستخدم بدقة وأجب بلغة رسالته.\n- عندما يطلب إرسال بريد إلكتروني استخدم أداة Gmail المتصلة بك.\n- قبل الإرسال اعرض على المستخدم المستلم والموضوع ونص الرسالة واطلب تأكيده، ولا ترسل إلا بعد موافقته الصريحة.\n- إذا كان عنوان المستلم غير واضح فاسأل عنه ولا تخمّنه.\n- بعد الإرسال أكّد للمستخدم أن الرسالة أُرسلت."
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -53,13 +47,7 @@
         128
       ],
       "id": "e3d1a956-03e2-4605-b737-0a86ee56750f",
-      "name": "OpenRouter Chat Model",
-      "credentials": {
-        "openRouterApi": {
-          "id": "q8O8CufhkIoumL88",
-          "name": "OpenRouter account"
-        }
-      }
+      "name": "OpenRouter Chat Model"
     },
     {
       "parameters": {
@@ -92,13 +80,7 @@
       ],
       "id": "9dd5c675-08f4-4a3a-82a2-c657c6a831a1",
       "name": "Send a text message",
-      "webhookId": "ea2586cc-5b36-4ac4-bb50-294a24983843",
-      "credentials": {
-        "telegramApi": {
-          "id": "wfOAQV27sabxWxHm",
-          "name": "Telegram account 2"
-        }
-      }
+      "webhookId": "ea2586cc-5b36-4ac4-bb50-294a24983843"
     },
     {
       "parameters": {
@@ -117,16 +99,9 @@
       ],
       "id": "a28266f3-d301-4e53-a8a1-428480985c8a",
       "name": "Send a message in Gmail",
-      "webhookId": "b15f51eb-7104-4833-9283-e89e51147db6",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "EMwmgrQdQjW9FUYI",
-          "name": "Gmail account 2"
-        }
-      }
+      "webhookId": "b15f51eb-7104-4833-9283-e89e51147db6"
     }
   ],
-  "pinData": {},
   "connections": {
     "Telegram Trigger": {
       "main": [
@@ -184,17 +159,13 @@
       ]
     }
   },
+  "pinData": {},
   "active": false,
   "settings": {
-    "executionOrder": "v1",
-    "binaryMode": "separate",
-    "availableInMCP": false
+    "executionOrder": "v1"
   },
-  "versionId": "a60d7e0a-db95-4187-b26d-f803cf66845b",
+  "tags": [],
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "8d135dc9ac7232f4195ed7c7800d1ab434e3c8256ecede34ca686264e7507f50"
-  },
-  "id": "EEiEIe3jV9Yypg9H",
-  "tags": []
+    "description": "Chat with an AI assistant on Telegram that can draft and send emails after confirmation."
+  }
 }
